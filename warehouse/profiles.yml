@@ -1,0 +1,11 @@
+# `lakehouse gold` sets these variables for the chosen data size.
+enterprise_knowledge:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('LAKEHOUSE_GOLD_PATH') }}"
+      threads: 4
+      extensions: [delta]
+      settings:
+        TimeZone: UTC

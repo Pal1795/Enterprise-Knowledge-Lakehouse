@@ -1,0 +1,24 @@
+version: 2
+
+sources:
+  - name: silver
+    description: Clean Delta tables written by the Spark pipeline. DuckDB reads them in place, without a copy.
+    config:
+      external_location: "delta_scan('{{ env_var('LAKEHOUSE_SILVER_DIR') }}/{name}')"
+    tables:
+      - name: customers
+      - name: orders
+      - name: order_lines
+      - name: returns
+      - name: product_snapshots
+      - name: tickets
+      - name: policy_pages
+
+  - name: enriched
+    description: Labels added by the local language model. The file is empty until `make label` has run.
+    config:
+      external_location: >-
+        read_json('{{ env_var('LAKEHOUSE_LABELS_FILE') }}', format = 'newline_delimited', columns = {{ '{{' }}ticket_id: 'VARCHAR',
+        label: 'VARCHAR', model: 'VARCHAR', labels_version: 'VARCHAR', text_hash: 'VARCHAR'{{ '}}' }})
+    tables:
+      - name: ticket_labels

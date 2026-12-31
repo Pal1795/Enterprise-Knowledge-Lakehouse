@@ -1,0 +1,22 @@
+name: enterprise_knowledge
+version: "1.0"
+profile: enterprise_knowledge
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+analysis-paths: ["analyses"]
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  enterprise_knowledge:
+    # Save descriptions in DuckDB too, so anything that queries the tables can read them.
+    +persist_docs: {relation: true, columns: true}
+    staging:
+      +materialized: view
+      +schema: staging # becomes main_staging, apart from the tables meant for users
+      +persist_docs: {relation: false, columns: false}
+    core:
+      +materialized: table
+    marts:
+      +materialized: table

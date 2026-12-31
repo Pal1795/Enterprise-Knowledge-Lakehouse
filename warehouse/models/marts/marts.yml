@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: mart_product_performance
+    description: >
+      Sales, returns and support tickets for each product over the whole period. Cancelled orders are left out of sales.
+      Best table for questions about return rates.
+    columns:
+      - name: product_id
+        description: Key. Joins to dim_products.
+        data_tests: [unique, not_null, {relationships: {arguments: {to: ref('dim_products'), field: product_id}}}]
+      - {name: product_name, description: "Product name, such as X200 Speaker.", data_tests: [not_null]}
+      - {name: category, description: Product category., data_tests: [not_null]}
+      - {name: lines_sold, description: Order lines sold., data_tests: [not_null]}
+      - {name: units_sold, description: Units sold., data_tests: [not_null]}
+      - {name: sales_amount, description: Sales in US dollars before refunds., data_tests: [not_null, not_negative]}
+      - {name: return_requests, description: "Return requests, including rejected ones.", data_tests: [not_null]}
+      - name: return_rate
+        description: Return requests divided by order lines sold, from 0 to 1. Empty if nothing was sold.
+        data_tests: [not_negative]
+      - {name: refund_amount, description: Refunds in US dollars., data_tests: [not_null, not_negative]}
+      - {name: top_return_reason, description: Most common reason code. Empty if nothing was returned.}
+      - {name: support_tickets, description: Support tickets about the product., data_tests: [not_null]}
+
+  - name: mart_product_ticket_topics
+    description: >
+      What customers write to support about, for each product. Best table for what customers complain
+      about. For why they return a product, use return_reason or top_return_reason. Topics come from a language model, and only labelled tickets are counted.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [product_id, ticket_topic]}
+    columns:
+      - name: product_id
+        description: Joins to dim_products.
+        data_tests: [not_null, {relationships: {arguments: {to: ref('dim_products'), field: product_id}}}]
+      - {name: product_name, description: "Product name, such as X200 Speaker.", data_tests: [not_null]}
+      - {name: ticket_topic, description: "Topic, such as bluetooth_dropouts, battery_drain or late_delivery.", data_tests: [not_null]}
+      - {name: tickets, description: Labelled tickets about this topic., data_tests: [not_null]}
+      - {name: share_of_labelled_tickets, description: "Share of the product's labelled tickets, from 0 to 1.", data_tests: [not_null]}
+
+  - name: mart_monthly_product_activity
+    description: >
+      Sales and returns for each product and month. Returns count in the month they were requested, which can be later
+      than the sale, so don't calculate return rates from this table. Months without activity have no row.
+    data_tests:
+      - unique_combination:
+          arguments: {columns: [product_id, month_start]}
+    columns:
+      - {name: month_start, description: First day of the month., data_tests: [not_null]}
+      - name: product_id
+        description: Joins to dim_products.
+        data_tests: [not_null, {relationships: {arguments: {to: ref('dim_products'), field: product_id}}}]
+      - {name: product_name, description: "Product name, such as X200 Speaker.", data_tests: [not_null]}
+      - {name: category, description: Product category., data_tests: [not_null]}
+      - {name: lines_sold, description: Order lines sold in the month., data_tests: [not_null]}
+      - {name: units_sold, description: Units sold in the month., data_tests: [not_null]}
+      - {name: sales_amount, description: Sales in US dollars before refunds., data_tests: [not_null, not_negative]}
+      - {name: return_requests, description: "Return requests made in the month, including rejected ones.", data_tests: [not_null]}
+      - {name: refund_amount, description: Refunds in US dollars for those requests., data_tests: [not_null, not_negative]}
+      - {name: is_latest_full_month, description: True for the latest complete month of data. Use this for "last month"., data_tests: [not_null]}
+
+unit_tests:
+  - name: returns_count_in_the_month_they_are_requested
+    description: Cancelled orders are not sales, and a month with only returns still gets a row.
+    model: mart_monthly_product_activity
+    given:
+      - input: ref('fct_order_lines')
+        rows:
+          - {product_id: P1, order_date: 2025-01-20, is_cancelled: false, quantity: 2, line_amount: 20}
+          - {product_id: P1, order_date: 2025-01-25, is_cancelled: true, quantity: 5, line_amount: 50}
+      - input: ref('fct_returns')
+        rows:
+          - {product_id: P1, return_date: 2025-02-03, refund_amount: 17}
+      - input: ref('dim_products')
+        rows: [{product_id: P1, product_name: Speaker, category: Speakers}]
+      - input: ref('dim_dates')
+        rows: [{month_start: 2025-02-01, is_latest_full_month: true}, {month_start: 2025-01-01, is_latest_full_month: false}]
+    expect:
+      rows:
+        - {month_start: 2025-01-01, lines_sold: 1, units_sold: 2, sales_amount: 20, return_requests: 0, refund_amount: 0, is_latest_full_month: false}
+        - {month_start: 2025-02-01, lines_sold: 0, units_sold: 0, sales_amount: 0, return_requests: 1, refund_amount: 17, is_latest_full_month: true}

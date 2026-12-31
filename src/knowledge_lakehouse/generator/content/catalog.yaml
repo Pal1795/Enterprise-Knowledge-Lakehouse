@@ -1,0 +1,27 @@
+# Product catalogue rules. Brands and products are invented.
+company: Quillmark Electronics
+
+brands: [Quillmark, Orvanta, Tesvik, Lumora]
+
+# How each category appears in a product name.
+nouns: {Headphones: Headphones, Earbuds: Earbuds, Speakers: Speaker, Power Banks: Power Bank, Chargers: Charger, Cables: Cable, Keyboards: Keyboard, Mice: Mouse, Webcams: Webcam, Smart Home: Smart Plug}
+
+# share: portion of products and of demand. returns: chance that a delivered item is returned.
+# problems: support-ticket problems that make sense for the category (see tickets.yaml).
+categories:
+  Headphones:  {share: 0.12, price: [39, 299],  returns: 0.06, problems: [poor_sound, uncomfortable_fit, bluetooth_dropouts, battery_drain]}
+  Earbuds:     {share: 0.12, price: [25, 199],  returns: 0.07, problems: [uncomfortable_fit, bluetooth_dropouts, battery_drain, no_power]}
+  Speakers:    {share: 0.10, price: [29, 349],  returns: 0.05, problems: [poor_sound, bluetooth_dropouts, battery_drain, no_power]}
+  Power Banks: {share: 0.10, price: [19, 99],   returns: 0.04, problems: [overheating, battery_drain, no_power]}
+  Chargers:    {share: 0.14, price: [12, 79],   returns: 0.03, problems: [overheating, no_power]}
+  Cables:      {share: 0.12, price: [7, 35],    returns: 0.02, problems: [no_power, not_as_described]}
+  Keyboards:   {share: 0.08, price: [29, 179],  returns: 0.04, problems: [bluetooth_dropouts, not_as_described, no_power]}
+  Mice:        {share: 0.08, price: [15, 119],  returns: 0.04, problems: [bluetooth_dropouts, battery_drain, no_power]}
+  Webcams:     {share: 0.06, price: [35, 199],  returns: 0.05, problems: [not_as_described, no_power]}
+  Smart Home:  {share: 0.08, price: [19, 149],  returns: 0.06, problems: [bluetooth_dropouts, no_power, not_as_described]}
+
+# Products with a story to find. weights: how often each problem is behind a faulty return.
+featured:
+  - {name: X200 Speaker, brand: Quillmark, category: Speakers, price: 129.99, returns: 0.22, popularity: 6, weights: {bluetooth_dropouts: 0.65, battery_drain: 0.35}}
+  - {name: AeroFit Lite Earbuds, brand: Orvanta, category: Earbuds, price: 59.99, returns: 0.16, popularity: 4, weights: {uncomfortable_fit: 0.80, bluetooth_dropouts: 0.20}}
+  - {name: VoltPack 20K Power Bank, brand: Tesvik, category: Power Banks, price: 49.99, returns: 0.13, popularity: 4, weights: {overheating: 0.75, no_power: 0.25}}

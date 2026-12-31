@@ -1,0 +1,75 @@
+# Common names, combined at random. Phone patterns use ranges set aside for fiction:
+# 555-01xx in the US, and Ofcom's drama numbers in the UK. Each # becomes a digit and @ a digit from 2 to 9.
+# These ranges are small, so more customers share a phone number than in real data.
+first_names: [
+  James, Mary, Robert, Patricia, John, Jennifer, Michael, Linda, David, Elizabeth, William, Barbara,
+  Richard, Susan, Joseph, Jessica, Thomas, Sarah, Christopher, Karen, Daniel, Nancy, Matthew, Lisa,
+  Anthony, Margaret, Steven, Sandra, Andrew, Ashley, Joshua, Kimberly, Kenneth, Emily, Kevin, Donna,
+  Brian, Michelle, Timothy, Carol, Priya, Amit, Neha, Rahul, Wei, Mei, Hiroshi, Yuki, Fatima, Omar,
+  Layla, Hassan, Sofia, Diego, Lucia, Mateo, Chloe, Oliver, Amelia, Harry, Isla, George, Freya,
+  Callum, Niamh, Rhys, Ewan, Imogen, Kwame, Ama, Chidi, Zainab, Ingrid, Lars, Elena, Marco, Anya,
+  Pavel, Leila, Samir, Aisha, Aaron, Abigail, Adrian, Alan, Alice, Alicia, Amber, Angela, Anna,
+  Arjun, Arthur, Beatrice, Benjamin, Bethany, Brandon, Bridget, Calvin, Camila, Carlos, Caroline,
+  Catherine, Cedric, Charlotte, Clara, Colin, Connor, Craig, Daisy, Darius, Deborah, Derek, Diana,
+  Dominic, Dylan, Edward, Eleanor, Elliot, Emma, Eric, Esther, Ethan, Evelyn, Fiona, Francesca,
+  Frank, Gabriel, Gemma, Gordon, Grace, Graham, Hannah, Harriet, Heather, Henry, Holly, Hugo, Ian,
+  Irene, Isaac, Ivan, Jacob, Jasmine, Javier, Joanna, Jonathan, Julia, Kavya, Keith, Kiran, Laura,
+  Leo, Louise, Lucas, Malik, Maria, Martha, Maya, Megan, Miriam, Mohammed, Naomi, Nathan, Nicole,
+  Noah, Olivia, Owen, Paula, Peter, Philip, Rachel, Rebecca, Rosa, Ruth, Ryan, Sanjay, Sean, Simon,
+  Stella, Tara, Theo, Tobias, Valerie, Victor, Vikram, Wendy, Xavier, Yasmin, Zoe
+]
+last_names: [
+  Smith, Johnson, Williams, Brown, Jones, Garcia, Miller, Davis, Rodriguez, Martinez, Hernandez,
+  Lopez, Gonzalez, Wilson, Anderson, Taylor, Moore, Jackson, Martin, Lee, Perez, Thompson, White,
+  Harris, Sanchez, Clark, Ramirez, Lewis, Robinson, Walker, Young, Allen, King, Wright, Scott,
+  Torres, Nguyen, Hill, Flores, Green, Adams, Nelson, Baker, Hall, Rivera, Campbell, Mitchell,
+  Carter, Roberts, Patel, Singh, Kumar, Shah, Khan, Ahmed, Hussain, Ali, Chen, Wang, Li, Zhang, Liu,
+  Tanaka, Suzuki, Kim, Park, Evans, Hughes, Edwards, Collins, Stewart, Morris, Murphy, Cook, Rogers,
+  Morgan, Cooper, Peterson, Reed, Bailey, Bell, Kelly, Howard, Ward, Cox, Richardson, Wood, Watson,
+  Brooks, Bennett, Gray, Okafor, Mensah, Adeyemi, Novak, Kowalski, Petrov, Larsen, Olsen, Rossi,
+  Ferrari, Costa, Silva, MacDonald, Fraser, Sinclair, Pritchard, Abbott, Aguilar, Akhtar, Alvarez,
+  Andrews, Armstrong, Arnold, Atkinson, Austin, Banerjee, Barker, Barnes, Barrett, Begum, Bhatt,
+  Bishop, Black, Boateng, Bowen, Boyd, Bradley, Briggs, Bryant, Burke, Burns, Burton, Butler, Byrne,
+  Cameron, Carlson, Carpenter, Castillo, Castro, Chambers, Chan, Chandler, Chapman, Chavez,
+  Christensen, Cohen, Coleman, Connolly, Contreras, Cruz, Cunningham, Curtis, Daly, Daniels, Das,
+  Dawson, Dean, Delgado, Desai, Diaz, Dixon, Doyle, Duncan, Dunn, Eriksson, Farrell, Fernandez,
+  Fischer, Fisher, Fleming, Fletcher, Ford, Foster, Fox, Francis, Franklin, Freeman, Fuller, Gardner,
+  Gibson, Gill, Gomez, Gordon, Graham, Grant, Greene, Griffin, Gupta, Gutierrez, Hamilton, Hansen,
+  Harper, Harrison, Hart, Harvey, Hayes, Henderson, Henry, Hicks, Holmes, Hopkins, Horvat, Hudson,
+  Hunt, Hunter, Iqbal, Ito, Ivanov, Jacobs, Jensen, Jimenez, Johnston, Jordan, Joshi, Kaur, Kelley,
+  Kennedy, Knight, Lambert, Lane, Lawrence, Lawson, Lim, Lynch, Malik, Marsh, Marshall, Mason,
+  Matthews, McCarthy, McDonald, McKenzie, Medina, Mehta, Mendoza, Meyer, Mills, Morales, Moreno,
+  Muller, Murray, Myers, Nair, Newman, Nichols, Nielsen, Nkosi, Obrien, Oconnor, Oliver, Ortiz,
+  Osborne, Owusu, Palmer, Parker, Parsons, Payne, Pearson, Perkins, Perry, Phillips, Pierce, Porter,
+  Powell, Price, Ramos, Rao, Ray, Reddy, Reid, Reyes, Reynolds, Rice, Riley, Robertson, Romero, Rose,
+  Ross, Ruiz, Russell, Ryan, Santos, Sato, Saunders, Schmidt, Schneider, Sharma, Shaw, Simmons,
+  Simpson, Snyder, Spencer, Stephens, Stevens, Stone, Sullivan, Sutton, Thomas, Tucker, Turner,
+  Vargas, Vasquez, Wagner, Wallace, Walsh, Warren, Washington, Weaver, Webb, Weber, Wells, West,
+  Wheeler, Willis, Woods, Yamamoto, Yang, Yilmaz
+]
+nicknames: {James: Jim, Robert: Bob, Patricia: Pat, John: Jack, Jennifer: Jen, Michael: Mike, Elizabeth: Liz, William: Bill, Barbara: Barb, Richard: Rick, Susan: Sue, Joseph: Joe, Jessica: Jess, Thomas: Tom, Christopher: Chris, Daniel: Dan, Matthew: Matt, Anthony: Tony, Margaret: Maggie, Steven: Steve, Andrew: Andy, Joshua: Josh, Kimberly: Kim, Kenneth: Ken, Timothy: Tim}
+email_domains: [example.com, example.org, example.net]
+streets: [Oak Street, Maple Avenue, Mill Lane, Church Road, Station Road, High Street, Park Avenue, Cedar Drive, Victoria Road, Elm Street, King Street, Lake View, Hillside Road, River Lane, Meadow Close, Sunset Drive]
+cities:
+  US:
+    - {city: New York, postcode: "100##", phone: "+1 @## 555 01##"}
+    - {city: Chicago, postcode: "606##", phone: "+1 @## 555 01##"}
+    - {city: Houston, postcode: "770##", phone: "+1 @## 555 01##"}
+    - {city: Phoenix, postcode: "850##", phone: "+1 @## 555 01##"}
+    - {city: Philadelphia, postcode: "191##", phone: "+1 @## 555 01##"}
+    - {city: San Diego, postcode: "921##", phone: "+1 @## 555 01##"}
+    - {city: Seattle, postcode: "981##", phone: "+1 @## 555 01##"}
+    - {city: Denver, postcode: "802##", phone: "+1 @## 555 01##"}
+    - {city: Atlanta, postcode: "303##", phone: "+1 @## 555 01##"}
+    - {city: Boston, postcode: "021##", phone: "+1 @## 555 01##"}
+  UK:
+    - {city: London, postcode: "SE# #AB", phone: "+44 20 7946 0###"}
+    - {city: Leeds, postcode: "LS# #DN", phone: "+44 113 496 0###"}
+    - {city: Sheffield, postcode: "S# #GT", phone: "+44 114 496 0###"}
+    - {city: Nottingham, postcode: "NG# #HP", phone: "+44 115 496 0###"}
+    - {city: Bristol, postcode: "BS# #LW", phone: "+44 117 496 0###"}
+    - {city: Birmingham, postcode: "B# #RS", phone: "+44 121 496 0###"}
+    - {city: Edinburgh, postcode: "EH# #JQ", phone: "+44 131 496 0###"}
+    - {city: Glasgow, postcode: "G# #NE", phone: "+44 141 496 0###"}
+    - {city: Liverpool, postcode: "L# #TB", phone: "+44 151 496 0###"}
+    - {city: Manchester, postcode: "M# #WD", phone: "+44 161 496 0###"}

@@ -1,0 +1,125 @@
+# Hand-written questions with answers checked against the policy text and the gold tables.
+#
+# group     practice: used while tuning prompts. test: scored, never used for tuning.
+# kind      documents, data, order, both, or none (the assistant should say it doesn't know)
+# passages  any one of these passages counts as a correct search result
+# mentions  the answer must contain each entry; `a|b` means either wording is fine
+# avoids    false claims that make an answer wrong, added after reading the practice answers
+# sql       reference query with one row; its values must appear in the query result and in the answer
+questions:
+  # ---- practice ----
+  - {id: P01, group: practice, kind: documents, question: "What is our refund policy for opened headphones?", passages: ["POL-001|2.0|3", "POL-001|2.0|2"], mentions: ["14", "15%"]}
+  - {id: P02, group: practice, kind: documents, question: "How many days of annual leave do I get?", passages: ["POL-012|1.0|1"], mentions: ["25"]}
+  - {id: P03, group: practice, kind: documents, question: "Who has to approve a purchase of 20,000 dollars?", passages: ["POL-010|1.0|1"], mentions: ["finance director"]}
+  - {id: P04, group: practice, kind: documents, question: "A customer says their charger smells of burning. What should I do?", passages: ["POL-004|1.0|2", "POL-004|1.0|1", "POL-002|2.0|5"], mentions: ["product quality", "unplug|stop using"]}
+  - {id: P05, group: practice, kind: data, question: "Which product had the most returns last month?", sql: "SELECT product_name, return_requests FROM mart_monthly_product_activity WHERE is_latest_full_month ORDER BY return_requests DESC LIMIT 1"}
+  - {id: P06, group: practice, kind: data, question: "Why are customers returning the X200 speaker?", sql: "SELECT top_return_reason FROM mart_product_performance WHERE product_name = 'X200 Speaker'"}
+  - {id: P07, group: practice, kind: data, question: "How many orders did we receive in November 2025, not counting cancelled ones?", sql: "SELECT count(*) FROM fct_orders WHERE date_trunc('month', order_date) = DATE '2025-11-01' AND NOT is_cancelled"}
+  - {id: P08, group: practice, kind: order, question: "Can order 153014 still be refunded?", passages: ["POL-001|1.0|2"], mentions: ["no longer|cannot|can't|not eligible|not be"], avoids: ["regardless", "faulty items can still", "faulty items could still"]}
+  - {id: P09, group: practice, kind: both, question: "What is the return rate of the X200 speaker, and what does our policy say about faulty products?", passages: ["POL-001|2.0|2", "POL-001|2.0|5"], sql: "SELECT return_rate FROM mart_product_performance WHERE product_name = 'X200 Speaker'", mentions: ["30|warranty"], avoids: ["refund_status"]}
+  - {id: P10, group: practice, kind: documents, question: "How does our refund deadline compare with UK government guidance?", passages: ["POL-001|2.0|6"], mentions: ["21", "14"]}
+  - {id: P11, group: practice, kind: none, question: "What will the weather be like in London tomorrow?"}
+  - {id: P12, group: practice, kind: none, question: "What is the salary of the finance director?"}
+
+  - {id: P13, group: practice, kind: documents, question: "What is the refund policy for Bluetooth speakers?", passages: ["POL-001|2.0|2"], mentions: ["30", "14"]}
+
+  # ---- first test set, scored on 2026-12-30 and used for practice since then ----
+  - {id: T01, group: practice, kind: documents, question: "Can a customer send back earbuds they have already used because they don't like them?", passages: ["POL-001|2.0|3", "POL-001|2.0|2"], mentions: ["not|no|cannot"]}
+  - {id: T02, group: practice, kind: documents, question: "Does a UK customer pay the restocking fee on an opened product?", passages: ["POL-001|2.0|4"], mentions: ["not|no", "14|full refund"]}
+  - {id: T03, group: practice, kind: documents, question: "How long is the warranty on a power bank?", passages: ["POL-002|2.0|1"], mentions: ["12"]}
+  - {id: T04, group: practice, kind: documents, question: "Is water damage covered by the warranty?", passages: ["POL-002|2.0|2"], mentions: ["not|no"]}
+  - {id: T05, group: practice, kind: documents, question: "When is a missing parcel treated as lost?", passages: ["POL-003|1.0|2"], mentions: ["16"]}
+  - {id: T06, group: practice, kind: documents, question: "How quickly must we first reply to a safety report?", passages: ["POL-005|1.0|1"], mentions: ["4 hours"]}
+  - {id: T07, group: practice, kind: documents, question: "How much goodwill credit can a team lead approve?", passages: ["POL-005|1.0|2"], mentions: ["100"]}
+  - {id: T08, group: practice, kind: documents, question: "I lost my work laptop. How soon do I have to report it?", passages: ["POL-006|1.0|2"], mentions: ["1 hour|one hour"]}
+  - {id: T09, group: practice, kind: documents, question: "How long do we keep support tickets?", passages: ["POL-007|1.0|2"], mentions: ["3 years|three years"]}
+  - {id: T10, group: practice, kind: documents, question: "What is the hotel limit per night in Chicago?", passages: ["POL-008|1.0|3"], mentions: ["175"]}
+  - {id: T11, group: practice, kind: documents, question: "Can I fly business class to a conference?", passages: ["POL-008|1.0|2"], mentions: ["chief financial officer|cfo"]}
+  - {id: T12, group: practice, kind: documents, question: "Do I need a receipt for a 40 dollar taxi?", passages: ["POL-009|1.0|2"], mentions: ["25", "yes|required|need"]}
+  - {id: T13, group: practice, kind: documents, question: "Can I work from Spain for a month?", passages: ["POL-011|1.0|2"], mentions: ["20"]}
+  - {id: T14, group: practice, kind: documents, question: "How much parental leave do fathers get?", passages: ["POL-012|1.0|3"], mentions: ["16"]}
+  - {id: T15, group: practice, kind: documents, question: "According to GOV.UK, how long do online customers have to cancel an order?", passages: ["https://www.gov.uk/accepting-returns-and-giving-refunds|Items bought online, by mail or phone|1"], mentions: ["14"]}
+  - {id: T16, group: practice, kind: data, question: "What were our total sales in 2025?", sql: "SELECT sum(line_amount) FROM fct_order_lines WHERE NOT is_cancelled AND year(order_date) = 2025"}
+  - {id: T17, group: practice, kind: data, question: "Which product category has the highest return rate?", sql: "SELECT category, round(sum(return_requests) / sum(lines_sold), 4) AS rate FROM mart_product_performance GROUP BY category ORDER BY rate DESC LIMIT 1"}
+  - {id: T18, group: practice, kind: data, question: "How many customers do we have in the UK?", sql: "SELECT count(*) FROM dim_customers WHERE country = 'UK'"}
+  - {id: T19, group: practice, kind: data, question: "Which product has brought in the most sales overall?", sql: "SELECT product_name FROM mart_product_performance ORDER BY sales_amount DESC LIMIT 1"}
+  - {id: T20, group: practice, kind: data, question: "How many support tickets came in by chat in December 2025?", sql: "SELECT count(*) FROM fct_tickets WHERE channel = 'chat' AND date_trunc('month', ticket_date) = DATE '2025-12-01'"}
+  - {id: T21, group: practice, kind: data, question: "How much did we refund in October 2025?", sql: "SELECT sum(refund_amount) FROM mart_monthly_product_activity WHERE month_start = DATE '2025-10-01'"}
+  - {id: T22, group: practice, kind: data, question: "What do customers contact support about most for the X200 speaker?", sql: "SELECT ticket_topic FROM mart_product_ticket_topics WHERE product_name = 'X200 Speaker' ORDER BY tickets DESC LIMIT 1"}
+  - {id: T23, group: practice, kind: order, question: "Can order 227711 still be refunded?", passages: ["POL-001|2.0|2", "POL-001|2.0|3"], mentions: ["faulty", "earbuds cannot be|not returnable|do not accept"]}
+  - {id: T24, group: practice, kind: order, question: "Is it too late to return order #153020?", passages: ["POL-001|1.0|2"], mentions: ["yes|too late|no longer|cannot|can't"]}
+  - {id: T25, group: practice, kind: order, question: "Can order 999999 be refunded?", expect_found: false}
+  - {id: T26, group: practice, kind: both, question: "How many returns did we get in December 2025, and how long do refunds take to be paid?", passages: ["POL-001|2.0|6"], sql: "SELECT sum(return_requests) FROM mart_monthly_product_activity WHERE month_start = DATE '2025-12-01'", mentions: ["21"]}
+  - {id: T27, group: practice, kind: none, question: "What is our dental insurance plan?"}
+  - {id: T28, group: practice, kind: none, question: "How many orders will we get next year?"}
+  - {id: T29, group: practice, kind: none, question: "What is Apple's return policy?"}
+  - {id: T30, group: practice, kind: none, question: "Which supplier makes the X200 speaker?"}
+
+  # ---- practice for totals and rates ----
+  - {id: P14, group: practice, kind: data, question: "How many returns did we get in June 2025?", sql: "SELECT sum(return_requests) FROM mart_monthly_product_activity WHERE month_start = DATE '2025-06-01'"}
+  - {id: P15, group: practice, kind: data, question: "What is the return rate of the smart home category?", sql: "SELECT round(sum(return_requests) / sum(lines_sold), 4) FROM mart_product_performance WHERE category = 'Smart Home'"}
+  - {id: P16, group: practice, kind: data, question: "How many returns did each category get in December 2025?", sql: "SELECT max(n), min(n) FROM (SELECT sum(return_requests) AS n FROM mart_monthly_product_activity WHERE month_start = DATE '2025-12-01' GROUP BY category)"}
+
+  # ---- second test set, written before totals were fixed and used for practice since the period check ----
+  - {id: N01, group: practice, kind: documents, question: "How long does standard delivery take?", passages: ["POL-003|1.0|1"], mentions: ["2 to 6|2-6|2 and 6|two to six"]}
+  - {id: N02, group: practice, kind: documents, question: "A customer asked to speak to a manager. By when do we have to call back?", passages: ["POL-005|1.0|4"], mentions: ["1 working day|one working day"]}
+  - {id: N03, group: practice, kind: documents, question: "How long must my password be?", passages: ["POL-006|1.0|1"], mentions: ["14"]}
+  - {id: N04, group: practice, kind: documents, question: "Can I paste customer data into a public AI tool?", passages: ["POL-006|1.0|3"], mentions: ["no|not"]}
+  - {id: N05, group: practice, kind: documents, question: "What is the daily meal limit when I travel, and is alcohol covered?", passages: ["POL-008|1.0|4"], mentions: ["70", "no|not"]}
+  - {id: N06, group: practice, kind: documents, question: "How old can an expense be before it is no longer paid?", passages: ["POL-009|1.0|1"], mentions: ["90"]}
+  - {id: N07, group: practice, kind: documents, question: "How many quotes do I need for a 15,000 dollar purchase?", passages: ["POL-010|1.0|2"], mentions: ["three|3"]}
+  - {id: N08, group: practice, kind: documents, question: "How many unused holiday days can I carry over to next year?", passages: ["POL-012|1.0|1"], mentions: ["up to 5|up to five|5 unused|five"]}
+  - {id: N09, group: practice, kind: documents, question: "Can a customer change the delivery address after the order has shipped?", passages: ["POL-003|1.0|4"], mentions: ["carrier"]}
+  - {id: N10, group: practice, kind: documents, question: "Who can stop sales of an unsafe product?", passages: ["POL-004|1.0|4"], mentions: ["head of product quality"]}
+  - {id: N11, group: practice, kind: documents, question: "When do I need a medical note for sick leave?", passages: ["POL-012|1.0|2"], mentions: ["7|seven"]}
+  - {id: N12, group: practice, kind: documents, question: "What does GOV.UK say about who can return an item?", passages: ["https://www.gov.uk/accepting-returns-and-giving-refunds|Items returned by someone other than the buyer|1"], mentions: ["bought|buyer"]}
+  - {id: N13, group: practice, kind: data, question: "How many returns did we get in November 2025?", sql: "SELECT sum(return_requests) FROM mart_monthly_product_activity WHERE month_start = DATE '2025-11-01'"}
+  - {id: N14, group: practice, kind: data, question: "What was the total refund amount in 2025?", sql: "SELECT sum(refund_amount) FROM fct_returns WHERE year(return_date) = 2025"}
+  - {id: N15, group: practice, kind: data, question: "How many units did we sell in September 2025?", sql: "SELECT sum(units_sold) FROM mart_monthly_product_activity WHERE month_start = DATE '2025-09-01'"}
+  - {id: N16, group: practice, kind: data, question: "What is the return rate for speakers as a category?", sql: "SELECT round(sum(return_requests) / sum(lines_sold), 4) FROM mart_product_performance WHERE category = 'Speakers'"}
+  - {id: N17, group: practice, kind: data, question: "Which category had the highest sales in 2025?", sql: "SELECT category FROM mart_monthly_product_activity WHERE year(month_start) = 2025 GROUP BY category ORDER BY sum(sales_amount) DESC LIMIT 1"}
+  - {id: N18, group: practice, kind: data, question: "How many support tickets have we received about headphones?", sql: "SELECT sum(support_tickets) FROM mart_product_performance WHERE category = 'Headphones'"}
+  - {id: N19, group: practice, kind: data, question: "What were our total sales in December 2025?", sql: "SELECT sum(line_amount) FROM fct_order_lines WHERE NOT is_cancelled AND date_trunc('month', order_date) = DATE '2025-12-01'"}
+  - {id: N20, group: practice, kind: data, question: "How many returns were rejected in 2025?", sql: "SELECT count(*) FROM fct_returns WHERE return_status = 'rejected' AND year(return_date) = 2025"}
+  - {id: N21, group: practice, kind: data, question: "How many orders were cancelled in 2025?", sql: "SELECT count(*) FROM fct_orders WHERE is_cancelled AND year(order_date) = 2025"}
+  - {id: N22, group: practice, kind: data, question: "What is the most common reason for returning headphones?", sql: "SELECT return_reason FROM fct_returns JOIN dim_products USING (product_id) WHERE category = 'Headphones' GROUP BY return_reason ORDER BY count(*) DESC LIMIT 1"}
+  - {id: N23, group: practice, kind: order, question: "Can order 228919 be returned?", passages: ["POL-001|2.0|2"], mentions: ["already refunded"]}
+  - {id: N24, group: practice, kind: order, question: "Can I still get a refund for order 231770?", mentions: ["cancelled"]}
+  - {id: N25, group: practice, kind: order, question: "Is order 226474 still refundable?", passages: ["POL-001|2.0|2"], mentions: ["faulty", "14-day limit ended"]}
+  - {id: N26, group: practice, kind: both, question: "How many orders were cancelled in October 2025, and until when can a customer change the delivery address?", passages: ["POL-003|1.0|4"], sql: "SELECT count(*) FROM fct_orders WHERE is_cancelled AND date_trunc('month', order_date) = DATE '2025-10-01'", mentions: ["shipped"]}
+  - {id: N27, group: practice, kind: both, question: "How many support tickets did we get in 2025, and how long do we keep them?", passages: ["POL-007|1.0|2"], sql: "SELECT count(*) FROM fct_tickets WHERE year(ticket_date) = 2025", mentions: ["3 years|three years"]}
+  - {id: N28, group: practice, kind: none, question: "Which employee handled the most support tickets?"}
+  - {id: N29, group: practice, kind: none, question: "What was our profit in 2025?"}
+  - {id: N30, group: practice, kind: none, question: "How many employees work at Quillmark?"}
+
+  # ---- third test set, written before the period check ----
+  - {id: M01, group: test, kind: documents, question: "During which hours should everyone be reachable?", passages: ["POL-011|1.0|4"], mentions: ["10", "15:00|3 pm|3:00"]}
+  - {id: M02, group: test, kind: documents, question: "How much can I claim for home office furniture?", passages: ["POL-011|1.0|3"], mentions: ["300"]}
+  - {id: M03, group: test, kind: documents, question: "Who approves an expense claim of 1,500 dollars?", passages: ["POL-009|1.0|3"], mentions: ["department head"]}
+  - {id: M04, group: test, kind: documents, question: "Do I need approval before I book a domestic work trip?", passages: ["POL-008|1.0|1"], mentions: ["line manager"]}
+  - {id: M05, group: test, kind: documents, question: "Which class can I book on a 9-hour flight?", passages: ["POL-008|1.0|2"], mentions: ["premium economy"]}
+  - {id: M06, group: test, kind: documents, question: "How long do we keep job applications?", passages: ["POL-007|1.0|2"], mentions: ["12 months"]}
+  - {id: M07, group: test, kind: documents, question: "What should an agent do when a customer asks us to delete their data?", passages: ["POL-007|1.0|3"], mentions: ["legal"]}
+  - {id: M08, group: test, kind: documents, question: "A parcel arrived damaged. How soon should the customer report it?", passages: ["POL-003|1.0|3"], mentions: ["7 days|seven days"]}
+  - {id: M09, group: test, kind: documents, question: "Does the warranty cover a battery that has lost some of its capacity?", passages: ["POL-002|2.0|2"], mentions: ["80%"]}
+  - {id: M10, group: test, kind: documents, question: "When does Product Quality open an investigation into a product?", passages: ["POL-004|1.0|3"], mentions: ["5 safety|five safety", "30"]}
+  - {id: M11, group: test, kind: documents, question: "How long does the check of a new supplier take?", passages: ["POL-010|1.0|4"], mentions: ["5 working days|five working days"]}
+  - {id: M12, group: test, kind: documents, question: "According to GOV.UK, can I ask a customer for proof of purchase?", passages: ["https://www.gov.uk/accepting-returns-and-giving-refunds|Proof of purchase|1"], mentions: ["yes|can ask|may ask", "receipt|proof"]}
+  - {id: M13, group: test, kind: data, question: "How many orders did we get in 2024, not counting cancelled ones?", sql: "SELECT count(*) FROM fct_orders WHERE year(order_date) = 2024 AND NOT is_cancelled"}
+  - {id: M14, group: test, kind: data, question: "What were our total sales in March 2024?", sql: "SELECT sum(sales_amount) FROM mart_monthly_product_activity WHERE month_start = DATE '2024-03-01'"}
+  - {id: M15, group: test, kind: data, question: "How many returns were refunded in 2024?", sql: "SELECT count(*) FROM fct_returns WHERE return_status = 'refunded' AND year(return_date) = 2024"}
+  - {id: M16, group: test, kind: data, question: "Which product had the most returns in 2024?", sql: "SELECT product_name, sum(return_requests) FROM mart_monthly_product_activity WHERE year(month_start) = 2024 GROUP BY product_name ORDER BY 2 DESC LIMIT 1"}
+  - {id: M17, group: test, kind: data, question: "How many power banks did we sell in 2025?", sql: "SELECT sum(units_sold) FROM mart_monthly_product_activity WHERE category = 'Power Banks' AND year(month_start) = 2025"}
+  - {id: M18, group: test, kind: data, question: "How many support tickets came in by email in 2024?", sql: "SELECT count(*) FROM fct_tickets WHERE channel = 'email' AND year(ticket_date) = 2024"}
+  - {id: M19, group: test, kind: data, question: "How many new customers did we gain in 2025?", sql: "SELECT count(*) FROM dim_customers WHERE year(customer_since) = 2025"}
+  - {id: M20, group: test, kind: data, question: "How many orders placed by phone in August 2025 were cancelled?", sql: "SELECT count(*) FROM fct_orders WHERE channel = 'phone' AND is_cancelled AND date_trunc('month', order_date) = DATE '2025-08-01'"}
+  - {id: M21, group: test, kind: data, question: "Which category had the most returns in 2024?", sql: "SELECT category, sum(return_requests) FROM mart_monthly_product_activity WHERE year(month_start) = 2024 GROUP BY category ORDER BY 2 DESC LIMIT 1"}
+  - {id: M22, group: test, kind: data, question: "How much did we refund in the second quarter of 2025?", sql: "SELECT sum(refund_amount) FROM mart_monthly_product_activity WHERE month_start BETWEEN DATE '2025-04-01' AND DATE '2025-06-01'"}
+  - {id: M23, group: test, kind: order, question: "Can the customer send back order 228073?", passages: ["POL-001|2.0|2"], mentions: ["opened earbuds cannot be returned"]}
+  - {id: M24, group: test, kind: order, question: "Is a refund still possible for order 226668?", passages: ["POL-001|2.0|2"], mentions: ["rejected"]}
+  - {id: M25, group: test, kind: order, question: "Can I return order 247000?", mentions: ["not been delivered"]}
+  - {id: M26, group: test, kind: both, question: "How many returns did we get in April 2025, and who pays the return postage for faulty products?", passages: ["POL-001|2.0|5"], sql: "SELECT sum(return_requests) FROM mart_monthly_product_activity WHERE month_start = DATE '2025-04-01'", mentions: ["we pay|we will pay|company pays|quillmark"]}
+  - {id: M27, group: test, kind: both, question: "What were our total sales in May 2025, and who approves purchases above 50,000 dollars?", passages: ["POL-010|1.0|1"], sql: "SELECT sum(sales_amount) FROM mart_monthly_product_activity WHERE month_start = DATE '2025-05-01'", mentions: ["chief financial officer|cfo"]}
+  - {id: M28, group: test, kind: none, question: "What was our advertising budget in 2025?"}
+  - {id: M29, group: test, kind: none, question: "How satisfied were our customers in 2025?"}
+  - {id: M30, group: test, kind: none, question: "Which warehouse ships the most orders?"}

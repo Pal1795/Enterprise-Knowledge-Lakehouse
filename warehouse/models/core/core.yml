@@ -1,0 +1,189 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: One row per person. Records matched to the same person are combined. Contact details are left out on purpose.
+    columns:
+      - {name: person_id, description: Key. The lowest customer ID among the person's records., data_tests: [unique, not_null]}
+      - {name: customer_name, description: Name on the person's oldest record. Different people can share a name., data_tests: [not_null]}
+      - {name: city, description: City on the person's newest record., data_tests: [not_null]}
+      - name: country
+        description: US or UK, from the person's newest record.
+        data_tests: [not_null, {accepted_values: {arguments: {values: [US, UK]}}}]
+      - {name: customer_since, description: Date of the person's first record., data_tests: [not_null]}
+      - {name: customer_records, description: How many customer records were combined into this person., data_tests: [not_null]}
+
+  - name: dim_products
+    description: One row per product, with details from its most recent valid monthly catalogue file.
+    columns:
+      - {name: product_id, description: "Key, such as P0001.", data_tests: [unique, not_null]}
+      - {name: product_name, description: "Product name, such as X200 Speaker.", data_tests: [unique, not_null]}
+      - {name: brand, description: Brand name., data_tests: [not_null]}
+      - {name: category, description: "Product category, such as Speakers or Earbuds.", data_tests: [not_null]}
+      - {name: current_list_price, description: Latest list price in US dollars., data_tests: [not_null, not_negative]}
+      - {name: launch_date, description: Date the product went on sale., data_tests: [not_null]}
+
+  - name: dim_dates
+    description: One row per day covered by the orders.
+    columns:
+      - {name: date_day, description: Key. The date., data_tests: [unique, not_null]}
+      - {name: month_start, description: First day of the month., data_tests: [not_null]}
+      - {name: calendar_year, description: Year.}
+      - {name: calendar_quarter, description: Quarter from 1 to 4.}
+      - {name: calendar_month, description: Month from 1 to 12.}
+      - {name: month_name, description: "Month and year in words, such as March 2025."}
+      - name: is_latest_full_month
+        description: True for days in the latest complete month of data. Use this for "last month".
+        data_tests: [not_null]
+
+  - name: fct_orders
+    description: One row per valid order. Orders with a missing or unknown customer are in quarantine, not here.
+    columns:
+      - {name: order_id, description: Key. Order number., data_tests: [unique, not_null]}
+      - name: person_id
+        description: Who ordered. Joins to dim_customers.
+        data_tests: [not_null, {relationships: {arguments: {to: ref('dim_customers'), field: person_id}}}]
+      - name: order_date
+        description: Date of the order.
+        data_tests: [not_null, {relationships: {arguments: {to: ref('dim_dates'), field: date_day}}}]
+      - {name: delivered_date, description: Delivery date. Empty if not delivered.}
+      - {name: days_to_deliver, description: Days from order to delivery. Empty if not delivered., data_tests: [not_negative]}
+      - name: channel
+        description: How the order was placed (web, phone or business).
+        data_tests: [not_null, {accepted_values: {arguments: {values: [web, phone, business]}}}]
+      - name: status
+        description: Order status (processing, shipped, delivered or cancelled).
+        data_tests: [not_null, {accepted_values: {arguments: {values: [processing, shipped, delivered, cancelled]}}}]
+      - {name: is_cancelled, description: True if the order was cancelled. Leave these out of sales., data_tests: [not_null]}
+      - name: total_amount
+        description: >
+          Order total in US dollars, as given by the sales system. It can be higher than the sum of the order's lines
+          here, because lines with an unknown product are in quarantine.
+        data_tests: [not_null, not_negative]
+      - name: returns_policy_version
+        description: Version of the Returns and Refunds Policy that applies, decided by the order date.
+        data_tests: [not_null]
+
+  - name: fct_order_lines
+    description: One row per product on an order.
+    columns:
+      - {name: order_line_id, description: Key., data_tests: [unique, not_null]}
+      - name: order_id
+        description: Joins to fct_orders.
+        data_tests: [not_null, {relationships: {arguments: {to: ref('fct_orders'), field: order_id}}}]
+      - name: product_id
+        description: Joins to dim_products.
+        data_tests: [not_null, {relationships: {arguments: {to: ref('dim_products'), field: product_id}}}]
+      - {name: person_id, description: Who ordered. Joins to dim_customers., data_tests: [not_null]}
+      - {name: order_date, description: Date of the order., data_tests: [not_null]}
+      - {name: is_cancelled, description: True if the order was cancelled. Leave these out of sales., data_tests: [not_null]}
+      - {name: quantity, description: Units ordered., data_tests: [not_null, not_negative]}
+      - {name: unit_price, description: Price per unit in US dollars., data_tests: [not_null, not_negative]}
+      - {name: line_amount, description: Quantity times unit price in US dollars., data_tests: [not_null, not_negative]}
+
+  - name: fct_returns
+    description: One row per return request. A request covers a whole order line and can be rejected.
+    columns:
+      - {name: return_id, description: Key., data_tests: [unique, not_null]}
+      - name: order_line_id
+        description: Joins to fct_order_lines. A line can be returned once.
+        data_tests: [unique, not_null, {relationships: {arguments: {to: ref('fct_order_lines'), field: order_line_id}}}]
+      - {name: order_id, description: Joins to fct_orders., data_tests: [not_null]}
+      - {name: product_id, description: Joins to dim_products., data_tests: [not_null]}
+      - {name: person_id, description: Who returned it. Joins to dim_customers., data_tests: [not_null]}
+      - {name: order_date, description: "Date of the original order. To count returns in a period, use return_date.", data_tests: [not_null]}
+      - {name: return_date, description: "Date the return was requested. Use this for returns in a year or month.", data_tests: [not_null]}
+      - {name: days_since_delivery, description: Days from delivery to the return request., data_tests: [not_null, not_negative]}
+      - name: return_reason
+        description: Reason code chosen by the customer.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [faulty, changed_mind, not_as_described, damaged_on_arrival, wrong_item]
+      - {name: was_opened, description: True if the product had been opened., data_tests: [not_null]}
+      - name: return_status
+        description: refunded or rejected.
+        data_tests: [not_null, {accepted_values: {arguments: {values: [refunded, rejected]}}}]
+      - {name: line_amount, description: Price paid for the returned line in US dollars., data_tests: [not_null]}
+      - {name: refund_amount, description: Amount refunded in US dollars. Zero if rejected., data_tests: [not_null, not_negative]}
+
+  - name: fct_tickets
+    description: One row per support ticket. The message text is not here, because it contains personal data.
+    columns:
+      - {name: ticket_id, description: "Key, such as T000001.", data_tests: [unique, not_null]}
+      - name: person_id
+        description: Who wrote. Joins to dim_customers.
+        data_tests: [not_null, {relationships: {arguments: {to: ref('dim_customers'), field: person_id}}}]
+      - name: product_id
+        description: Product the ticket is about. Joins to dim_products.
+        data_tests: [not_null, {relationships: {arguments: {to: ref('dim_products'), field: product_id}}}]
+      - name: order_id
+        description: Joins to fct_orders. Empty if the order was deleted or is in quarantine.
+        data_tests: [{relationships: {arguments: {to: ref('fct_orders'), field: order_id}}}]
+      - {name: ticket_date, description: Date the ticket was written., data_tests: [not_null]}
+      - name: channel
+        description: How the customer wrote in (email, web_form or chat).
+        data_tests: [not_null, {accepted_values: {arguments: {values: [email, web_form, chat]}}}]
+      - name: ticket_topic
+        description: >
+          What the ticket is about, chosen by a language model, such as bluetooth_dropouts or late_delivery. Empty if
+          the ticket has not been labelled.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [bluetooth_dropouts, battery_drain, overheating, no_power, poor_sound, uncomfortable_fit,
+                  damaged_on_arrival, not_as_described, wrong_item, changed_mind, late_delivery, billing_question,
+                  refund_status, how_to_use, other]
+
+unit_tests:
+  - name: records_of_one_person_become_one_customer
+    description: The name comes from the oldest record and the city from the newest.
+    model: dim_customers
+    given:
+      - input: ref('stg_customers')
+        rows:
+          - {customer_id: 1, person_id: 1, customer_name: Ivan Pearson, city: Phoenix, country: US, created_at: 2024-01-05 10:00:00}
+          - {customer_id: 9, person_id: 1, customer_name: IVAN PEARSON, city: Denver, country: US, created_at: 2025-02-01 10:00:00}
+          - {customer_id: 5, person_id: 5, customer_name: Mei Lim, city: Leeds, country: UK, created_at: 2024-06-01 10:00:00}
+    expect:
+      rows:
+        - {person_id: 1, customer_name: Ivan Pearson, city: Denver, customer_since: 2024-01-05, customer_records: 2}
+        - {person_id: 5, customer_name: Mei Lim, city: Leeds, customer_since: 2024-06-01, customer_records: 1}
+
+  - name: returns_policy_changes_on_its_effective_date
+    model: fct_orders
+    given:
+      - input: ref('stg_customers')
+        rows: [{customer_id: 1, person_id: 1}]
+      - input: ref('stg_orders')
+        rows:
+          - {order_id: 1, customer_id: 1, order_date: 2025-02-28, status: delivered}
+          - {order_id: 2, customer_id: 1, order_date: 2025-03-01, status: cancelled}
+      - input: ref('stg_policy_versions')
+        rows:
+          - {title: Returns and Refunds Policy, version: "1.0", effective_from: 2024-01-01, effective_to: 2025-02-28}
+          - {title: Returns and Refunds Policy, version: "2.0", effective_from: 2025-03-01, effective_to: null}
+          - {title: Warranty Policy, version: "2.0", effective_from: 2025-01-01, effective_to: null}
+    expect:
+      rows:
+        - {order_id: 1, returns_policy_version: "1.0", is_cancelled: false}
+        - {order_id: 2, returns_policy_version: "2.0", is_cancelled: true}
+
+  - name: an_unfinished_month_is_not_last_month
+    model: dim_dates
+    given:
+      - input: ref('stg_orders')
+        rows: [{order_date: 2025-01-31}, {order_date: 2025-02-01}]
+    expect:
+      format: sql
+      rows: |
+        select
+            day::date as date_day,
+            date_trunc('month', day)::date as month_start,
+            2025 as calendar_year,
+            1 as calendar_quarter,
+            month(day) as calendar_month,
+            if(month(day) = 1, 'January 2025', 'February 2025') as month_name,
+            month(day) = 1 as is_latest_full_month
+        from generate_series(date '2025-01-01', date '2025-02-28', interval 1 day) as days(day)

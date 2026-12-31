@@ -1,0 +1,21 @@
+name: enterprise-knowledge-lakehouse
+# Stands in for the company's sales system. It is a source, not part of the warehouse.
+# Local, made-up data only: the password is not a secret, and the port is not open to the network.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop
+      POSTGRES_DB: shop
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  pgdata:

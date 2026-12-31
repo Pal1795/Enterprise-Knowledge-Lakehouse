@@ -1,0 +1,19 @@
+# What a ticket can be about. The model picks one label. Raise the version after any change here, so that
+# tickets are labelled again.
+version: "1"
+labels:
+  bluetooth_dropouts: Wireless connection drops, will not stay paired
+  battery_drain: Battery runs out too quickly or does not hold its charge
+  overheating: Gets hot, smells of burning, or seems unsafe
+  no_power: Does not turn on, or has stopped working completely
+  poor_sound: Distorted, crackling, weak or uneven sound
+  uncomfortable_fit: Hurts to wear or does not stay in place
+  damaged_on_arrival: Broken, cracked or scratched when delivered
+  not_as_described: Differs from the website or lacks an advertised feature
+  wrong_item: A different product was sent
+  changed_mind: Nothing is wrong, the customer no longer wants it
+  late_delivery: The order has not arrived yet
+  billing_question: Charged twice, or a wrong amount
+  refund_status: Already sent it back and is waiting for the refund
+  how_to_use: Asks how to set up or use the product
+  other: None of these

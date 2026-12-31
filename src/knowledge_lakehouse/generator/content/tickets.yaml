@@ -1,0 +1,68 @@
+# Support-ticket wording. "holdout" phrasings are flagged in the truth files so the AI labels can be
+# scored on wording kept out of prompts and examples.
+# Placeholders: {product} {order_id} {name} {email} {phone}
+openings:
+  - "Hello,"
+  - "Hi there,"
+  - "Hi team,"
+  - "Good morning,"
+  - ""
+context:
+  - "I bought the {product} on order {order_id}."
+  - "This is about order {order_id}, the {product}."
+  - "My {product} arrived as part of order {order_id}."
+closings:
+  - "Please let me know what to do next."
+  - "Can someone help?"
+  - "I'd like this sorted out soon."
+  - "Thanks for your help."
+contact:
+  phone: ["You can call me on {phone}.", "My number is {phone} if that is easier."]
+  email: ["Please reply to {email}.", "My email is {email}."]
+signoffs: ["Regards, {name}", "Thanks, {name}", "- {name}"]
+
+problems:  # topic: product_problem
+  bluetooth_dropouts:
+    main: ["The Bluetooth keeps disconnecting every few minutes.", "It loses the wireless connection as soon as I walk into the next room.", "It pairs, then drops the connection again and again."]
+    holdout: ["It just forgets my phone mid-use and goes silent until I reconnect it."]
+  battery_drain:
+    main: ["The battery runs out after about two hours.", "It needs charging twice a day, which is far below what was advertised.", "The battery goes flat overnight even when it is switched off."]
+    holdout: ["A full charge used to get me through a weekend and now it barely covers lunch."]
+  overheating:
+    main: ["It gets very hot while charging.", "It overheats and I'm worried it isn't safe.", "The case was too hot to touch after half an hour."]
+    holdout: ["I could smell something warm and had to unplug it with a tea towel."]
+  no_power:
+    main: ["It won't turn on at all.", "It stopped working completely after a few days.", "Nothing happens when I plug it in."]
+    holdout: ["It's basically a paperweight now, no lights, no sound, nothing."]
+  poor_sound:
+    main: ["The sound crackles at normal volume.", "One side is much quieter than the other.", "The audio is distorted, especially the bass."]
+    holdout: ["Everything I play sounds like it's coming through a tin can."]
+  uncomfortable_fit:
+    main: ["They hurt after twenty minutes of wearing them.", "They keep falling out when I move.", "The fit is uncomfortable whichever size I try."]
+    holdout: ["My ears are not the shape these were made for, I give up after one podcast."]
+  damaged_on_arrival:
+    main: ["The box was crushed and the item was cracked.", "It arrived damaged.", "There were deep scratches on it when I opened the package."]
+    holdout: ["The courier must have played football with it, there's a chunk missing."]
+  not_as_described:
+    main: ["It isn't what the product page described.", "A feature listed on the website is missing.", "The colour and size don't match the listing."]
+    holdout: ["What I unpacked and what I saw online are two different things."]
+  wrong_item:
+    main: ["You sent me the wrong item.", "I received a different model from the one I ordered."]
+    holdout: ["Nice gadget, but it's not the one I paid for."]
+
+topics:  # not about a fault in the product
+  changed_mind:
+    main: ["I've changed my mind and would like to return it.", "I no longer need it. How do I send it back?"]
+    holdout: ["Turns out my partner had already bought me one, so this can go back."]
+  late_delivery:
+    main: ["The parcel is late and tracking hasn't updated.", "My delivery was due days ago and nothing has arrived."]
+    holdout: ["I've been watching the doormat all week and still no box."]
+  billing_question:
+    main: ["I think I was charged twice for this order.", "The amount on my card doesn't match the invoice."]
+    holdout: ["My bank statement and your receipt disagree with each other."]
+  refund_status:
+    main: ["I sent the item back and haven't had my refund yet.", "When will my refund be paid?"]
+    holdout: ["The return reached you a while ago but my balance hasn't moved."]
+  how_to_use:
+    main: ["How do I reset it to factory settings?", "How do I connect it to a second device?"]
+    holdout: ["The leaflet lost me at step two, could you walk me through setup?"]

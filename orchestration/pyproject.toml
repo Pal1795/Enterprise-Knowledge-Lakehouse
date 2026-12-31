@@ -1,0 +1,18 @@
+[project]
+name = "lakehouse-orchestration"
+version = "0.1.0"
+description = "Airflow environment that runs the lakehouse commands"
+requires-python = "==3.12.*"
+dependencies = [
+    "apache-airflow==3.4.1",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+python-preference = "only-managed"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
